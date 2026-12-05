@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { SpiderWebBackground } from "@/components/spider-web-background";
-import { CursorInteractions } from "@/components/cursor-interactions";
-import { ScrollEffects } from "@/components/scroll-effects";
-import { KonamiEasterEgg } from "@/components/konami-easter-egg";
 import { ToastProvider } from "@/components/ui/toast";
 import { CommandPalette } from "@/components/command-palette";
+import { MotionEnhancements, PageMotion } from "@/components/motion-engine";
+import { SpatialNetwork } from "@/components/spatial-network";
+import { SignatureCursor } from "@/components/signature-cursor";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,14 +26,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <SpiderWebBackground />
         <div className="site-content">
           <ToastProvider>
-            <CursorInteractions />
-            <ScrollEffects />
-            <KonamiEasterEgg />
+            <SignatureCursor />
+            <SpatialNetwork />
+            <MotionEnhancements />
             <CommandPalette />
-            {children}
+            <PageMotion>{children}</PageMotion>
           </ToastProvider>
         </div>
       </body>

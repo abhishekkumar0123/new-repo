@@ -30,7 +30,12 @@ import {
   getClassificationLabel,
   getSourceLabel,
 } from "@/lib/cyber-intel/api/threat-intel";
-import type { IOCRecord, IOCSearchParams, ThreatIntelStatus, ThreatIntelSourceStatus } from "@/lib/cyber-intel/types/ioc";
+import type {
+  IOCRecord,
+  IOCSearchParams,
+  ThreatIntelStatus,
+  ThreatIntelSourceStatus,
+} from "@/lib/cyber-intel/types/ioc";
 
 const DEFAULT_FILTERS: IOCSearchParams = {
   query: "",
@@ -161,7 +166,9 @@ export function ThreatIntelDashboard() {
         loading: false,
         refreshing: false,
         error:
-          err instanceof Error ? err.message : "Failed to load threat intelligence.",
+          err instanceof Error
+            ? err.message
+            : "Failed to load threat intelligence.",
       }));
     }
   }, []);
@@ -188,13 +195,19 @@ export function ThreatIntelDashboard() {
     lastUpdated,
   } = state;
 
-  const filteredIOCs = useMemo(() => filterIOCs(allIOCs, filters), [allIOCs, filters]);
-  const sortedIOCs = useMemo(() => sortIOCs(filteredIOCs, filters.sortBy, filters.sortOrder), [filteredIOCs, filters]);
-  const { items: pageIOCs, totalPages, currentPage } = paginateIOCs(
-    sortedIOCs,
-    filters.page,
-    filters.pageSize,
+  const filteredIOCs = useMemo(
+    () => filterIOCs(allIOCs, filters),
+    [allIOCs, filters],
   );
+  const sortedIOCs = useMemo(
+    () => sortIOCs(filteredIOCs, filters.sortBy, filters.sortOrder),
+    [filteredIOCs, filters],
+  );
+  const {
+    items: pageIOCs,
+    totalPages,
+    currentPage,
+  } = paginateIOCs(sortedIOCs, filters.page, filters.pageSize);
 
   const activeFiltersCount =
     (filters.query ? 1 : 0) +
@@ -213,7 +226,8 @@ export function ThreatIntelDashboard() {
     for (const ioc of allIOCs) {
       byType[ioc.type] = (byType[ioc.type] || 0) + 1;
       bySource[ioc.source] = (bySource[ioc.source] || 0) + 1;
-      byClassification[ioc.classification] = (byClassification[ioc.classification] || 0) + 1;
+      byClassification[ioc.classification] =
+        (byClassification[ioc.classification] || 0) + 1;
     }
 
     return { byType, bySource, byClassification };
@@ -227,11 +241,14 @@ export function ThreatIntelDashboard() {
       const urlParams = new URLSearchParams();
       if (updated.query) urlParams.set("q", updated.query);
       if (updated.type !== "All") urlParams.set("type", updated.type);
-      if (updated.classification !== "All") urlParams.set("classification", updated.classification);
+      if (updated.classification !== "All")
+        urlParams.set("classification", updated.classification);
       if (updated.source !== "All") urlParams.set("source", updated.source);
-      if (updated.malwareFamily !== "All") urlParams.set("malwareFamily", updated.malwareFamily);
+      if (updated.malwareFamily !== "All")
+        urlParams.set("malwareFamily", updated.malwareFamily);
       if (updated.tag !== "All") urlParams.set("tag", updated.tag);
-      if (updated.confidence !== "All") urlParams.set("confidence", String(updated.confidence));
+      if (updated.confidence !== "All")
+        urlParams.set("confidence", String(updated.confidence));
       urlParams.set("sortBy", updated.sortBy);
       urlParams.set("sortOrder", updated.sortOrder);
       if (updated.page !== 1) urlParams.set("page", String(updated.page));
@@ -284,9 +301,14 @@ export function ThreatIntelDashboard() {
   const urlhausIOCs = stats.bySource.urlhaus || 0;
   const threatfoxIOCs = stats.bySource.threatfox || 0;
 
-  const availableSources = status?.sources.filter((s: { available: boolean }) => s.available).length ?? 0;
+  const availableSources =
+    status?.sources.filter((s: { available: boolean }) => s.available).length ??
+    0;
   const totalSources = status?.sources.length ?? 0;
-  const configuredSources = status?.sources.filter((s: { requiresConfiguration: boolean }) => !s.requiresConfiguration).length ?? 0;
+  const configuredSources =
+    status?.sources.filter(
+      (s: { requiresConfiguration: boolean }) => !s.requiresConfiguration,
+    ).length ?? 0;
 
   if (error && !allIOCs.length) {
     return (
@@ -301,16 +323,22 @@ export function ThreatIntelDashboard() {
             </Link>
             <div>
               <p className="font-mono text-xs uppercase tracking-[.18em] text-[#58d7f7]">
-                // threat intelligence center
+                // 08.2 — external IOC investigation
               </p>
               <h1 className="mt-3 text-4xl font-semibold">
-                Threat Intelligence Center
+                Threat Intelligence
               </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#9ba8a1]">
+                Investigate live URLhaus and ThreatFox indicators, then
+                correlate type, classification, source and confidence.
+              </p>
             </div>
           </div>
           <div className="premium-card glass-panel border border-[#ff9a92]/30 px-6 py-20 text-center">
             <ShieldAlert className="mx-auto mb-3 text-[#ff9a92]" size={24} />
-            <h2 className="mb-2 text-lg font-semibold">Intelligence Load Error</h2>
+            <h2 className="mb-2 text-lg font-semibold">
+              Intelligence Load Error
+            </h2>
             <p className="mb-4 text-sm text-[#ff9a92]">{error}</p>
             <button
               type="button"
@@ -338,16 +366,25 @@ export function ThreatIntelDashboard() {
             </Link>
             <div>
               <p className="font-mono text-xs uppercase tracking-[.18em] text-[#58d7f7]">
-                // threat intelligence center
+                // 08.2 — external IOC investigation
               </p>
               <h1 className="mt-3 text-4xl font-semibold">
-                Threat Intelligence Center
+                Threat Intelligence
               </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#9ba8a1]">
+                Investigate live URLhaus and ThreatFox indicators, then
+                correlate type, classification, source and confidence.
+              </p>
             </div>
           </div>
           <div className="premium-card glass-panel px-6 py-20 text-center">
-            <Clock2 className="mx-auto mb-3 animate-spin text-[#58d7f7]" size={24} />
-            <h2 className="mb-2 text-lg font-semibold">Loading Threat Intelligence</h2>
+            <Clock2
+              className="mx-auto mb-3 animate-spin text-[#58d7f7]"
+              size={24}
+            />
+            <h2 className="mb-2 text-lg font-semibold">
+              Loading Threat Intelligence
+            </h2>
             <p className="font-mono text-xs text-[#77847e]">
               Fetching IOCs from URLhaus and ThreatFox…
             </p>
@@ -370,15 +407,14 @@ export function ThreatIntelDashboard() {
             </Link>
             <div>
               <p className="font-mono text-xs uppercase tracking-[.18em] text-[#58d7f7]">
-                // threat intelligence center
+                // 08.2 — external IOC investigation
               </p>
               <h1 className="mt-3 text-4xl font-semibold">
-                Threat Intelligence Center
+                Threat Intelligence
               </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-[#9ba8a1]">
-                Real indicators of compromise from URLhaus and ThreatFox.
-                Search, filter, and investigate malicious IPs, domains, URLs,
-                and file hashes.
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#9ba8a1]">
+                Investigate live URLhaus and ThreatFox indicators, then
+                correlate type, classification, source and confidence.
               </p>
             </div>
             <div className="flex items-end gap-3">
@@ -388,7 +424,10 @@ export function ThreatIntelDashboard() {
                 disabled={refreshing || loading}
                 className="inline-flex items-center gap-2 border border-white/[0.08] px-3 py-2 font-mono text-[10px] uppercase text-[#77847e] transition hover:border-[#58d7f7]/30 hover:text-[#58d7f7] disabled:opacity-50"
               >
-                <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
+                <RefreshCw
+                  size={13}
+                  className={refreshing ? "animate-spin" : ""}
+                />
                 {refreshing ? "Refreshing…" : "Refresh data"}
               </button>
             </div>
@@ -403,19 +442,24 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e]">
                     Data source status
                   </p>
-                  <p className={`font-mono text-xs ${
-                    error ? "text-[#ff9a92]" : "text-[#dfe7e3]"
-                  }`}>
+                  <p
+                    className={`font-mono text-xs ${
+                      error ? "text-[#ff9a92]" : "text-[#dfe7e3]"
+                    }`}
+                  >
                     {error
                       ? `Error: ${error}`
                       : lastUpdated
-                      ? `Last updated: ${new Date(lastUpdated).toLocaleString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}`
-                      : "No data yet"}
+                        ? `Last updated: ${new Date(lastUpdated).toLocaleString(
+                            undefined,
+                            {
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            },
+                          )}`
+                        : "No data yet"}
                   </p>
                 </div>
               </div>
@@ -455,7 +499,9 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e]">
                     Malicious IPs
                   </p>
-                  <span className={`font-mono text-xs font-semibold ${getIOCTypeColor("ip")}`}>
+                  <span
+                    className={`font-mono text-xs font-semibold ${getIOCTypeColor("ip")}`}
+                  >
                     {totalIPs.toLocaleString()}
                   </span>
                 </div>
@@ -470,7 +516,9 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e]">
                     Malicious Domains
                   </p>
-                  <span className={`font-mono text-xs font-semibold ${getIOCTypeColor("domain")}`}>
+                  <span
+                    className={`font-mono text-xs font-semibold ${getIOCTypeColor("domain")}`}
+                  >
                     {totalDomains.toLocaleString()}
                   </span>
                 </div>
@@ -485,7 +533,9 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e]">
                     Malicious URLs
                   </p>
-                  <span className={`font-mono text-xs font-semibold ${getIOCTypeColor("url")}`}>
+                  <span
+                    className={`font-mono text-xs font-semibold ${getIOCTypeColor("url")}`}
+                  >
                     {totalURLs.toLocaleString()}
                   </span>
                 </div>
@@ -500,7 +550,9 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e]">
                     File Hashes
                   </p>
-                  <span className={`font-mono text-xs font-semibold ${getIOCTypeColor("hash")}`}>
+                  <span
+                    className={`font-mono text-xs font-semibold ${getIOCTypeColor("hash")}`}
+                  >
                     {totalHashes.toLocaleString()}
                   </span>
                 </div>
@@ -515,9 +567,13 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e]">
                     Active Sources
                   </p>
-                  <span className={`font-mono text-xs font-semibold ${
-                    availableSources === totalSources ? "text-[#00ff91]" : "text-[#ffca8a]"
-                  }`}>
+                  <span
+                    className={`font-mono text-xs font-semibold ${
+                      availableSources === totalSources
+                        ? "text-[#00ff91]"
+                        : "text-[#ffca8a]"
+                    }`}
+                  >
                     {availableSources} / {totalSources}
                   </span>
                 </div>
@@ -535,7 +591,9 @@ export function ThreatIntelDashboard() {
                 <p className="font-mono text-xs uppercase tracking-[.15em] text-[#77847e]">
                   Threat feed sources
                 </p>
-                <h3 className="mt-2 text-xl font-semibold">Source Availability</h3>
+                <h3 className="mt-2 text-xl font-semibold">
+                  Source Availability
+                </h3>
               </div>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
@@ -550,10 +608,10 @@ export function ThreatIntelDashboard() {
                       available
                         ? "border-[#00ff91]/25 bg-[#00ff91]/[0.03]"
                         : rateLimited
-                        ? "border-[#ffca8a]/25 bg-[#ffca8a]/[0.03]"
-                        : requiresConfig
-                        ? "border-white/[0.08] bg-black/10"
-                        : "border-white/[0.08] bg-black/10"
+                          ? "border-[#ffca8a]/25 bg-[#ffca8a]/[0.03]"
+                          : requiresConfig
+                            ? "border-white/[0.08] bg-black/10"
+                            : "border-white/[0.08] bg-black/10"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
@@ -566,13 +624,19 @@ export function ThreatIntelDashboard() {
                             available
                               ? "border-[#00ff91]/30 bg-[#00ff91]/[0.1] text-[#00ff91]"
                               : rateLimited
-                              ? "border-[#ffca8a]/30 bg-[#ffca8a]/[0.1] text-[#ffca8a]"
-                              : requiresConfig
-                              ? "border-[#ffca8a]/30 bg-[#ffca8a]/[0.1] text-[#ffca8a]"
-                              : "border-white/[0.10] bg-white/[0.05] text-[#77847e]"
+                                ? "border-[#ffca8a]/30 bg-[#ffca8a]/[0.1] text-[#ffca8a]"
+                                : requiresConfig
+                                  ? "border-[#ffca8a]/30 bg-[#ffca8a]/[0.1] text-[#ffca8a]"
+                                  : "border-white/[0.10] bg-white/[0.05] text-[#77847e]"
                           }`}
                         >
-                          {available ? "Online" : rateLimited ? "Rate limited" : requiresConfig ? "Requires configuration" : "Offline"}
+                          {available
+                            ? "Online"
+                            : rateLimited
+                              ? "Rate limited"
+                              : requiresConfig
+                                ? "Requires configuration"
+                                : "Offline"}
                         </span>
                       </div>
                     </div>
@@ -590,7 +654,8 @@ export function ThreatIntelDashboard() {
                       </p>
                     )}
                     <p className="font-mono text-[8px] text-[#77847e]">
-                      Last checked:{source.lastFetched
+                      Last checked:
+                      {source.lastFetched
                         ? formatDateShort(source.lastFetched)
                         : "Never"}
                     </p>
@@ -598,11 +663,15 @@ export function ThreatIntelDashboard() {
                 );
               })}
             </div>
-            {status?.sources.some((s: { requiresConfiguration: boolean }) => s.requiresConfiguration) && (
+            {status?.sources.some(
+              (s: { requiresConfiguration: boolean }) =>
+                s.requiresConfiguration,
+            ) && (
               <div className="mt-4 p-3 border border-[#ffca8a]/20 bg-[#ffca8a]/[0.05] rounded-md">
                 <p className="font-mono text-[9px] text-[#ffca8a]">
                   Some threat feeds require an abuse.ch Auth-Key. Get a free key
-                  at <a
+                  at{" "}
+                  <a
                     href="https://auth.abuse.ch/"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -673,7 +742,9 @@ export function ThreatIntelDashboard() {
                   <select
                     value={filters.type}
                     onChange={(event) =>
-                      setFilter({ type: event.target.value as IOCSearchParams["type"] })
+                      setFilter({
+                        type: event.target.value as IOCSearchParams["type"],
+                      })
                     }
                     className="h-11 border border-white/[0.08] bg-[#0d161d] px-3 font-mono text-[9px] uppercase text-[#77847e] outline-none w-full lg:w-auto"
                     aria-label="Filter by IOC type"
@@ -689,7 +760,9 @@ export function ThreatIntelDashboard() {
                   <select
                     value={filters.source}
                     onChange={(event) =>
-                      setFilter({ source: event.target.value as IOCSearchParams["source"] })
+                      setFilter({
+                        source: event.target.value as IOCSearchParams["source"],
+                      })
                     }
                     className="h-11 border border-white/[0.08] bg-[#0d161d] px-3 font-mono text-[9px] uppercase text-[#77847e] outline-none w-full lg:w-auto"
                     aria-label="Filter by source"
@@ -703,14 +776,17 @@ export function ThreatIntelDashboard() {
                     value={filters.classification}
                     onChange={(event) =>
                       setFilter({
-                        classification: event.target.value as IOCSearchParams["classification"],
+                        classification: event.target
+                          .value as IOCSearchParams["classification"],
                       })
                     }
                     className="h-11 border border-white/[0.08] bg-[#0d161d] px-3 font-mono text-[9px] uppercase text-[#77847e] outline-none w-full lg:w-auto"
                     aria-label="Filter by classification"
                   >
                     <option value="All">All classifications</option>
-                    <option value="malware_distribution">Malware Distribution</option>
+                    <option value="malware_distribution">
+                      Malware Distribution
+                    </option>
                     <option value="phishing">Phishing</option>
                     <option value="botnet_cc">Botnet C2</option>
                     <option value="ransomware">Ransomware</option>
@@ -838,7 +914,10 @@ export function ThreatIntelDashboard() {
                     ) : (
                       pageIOCs.map((ioc) => (
                         <tr key={ioc.id}>
-                          <td className="py-4 font-mono text-xs text-[#dfe7e3] truncate max-w-[34rem] group-hover:underline cursor-pointer" onClick={() => openIOCDetail(ioc)}>
+                          <td
+                            className="py-4 font-mono text-xs text-[#dfe7e3] truncate max-w-[34rem] group-hover:underline cursor-pointer"
+                            onClick={() => openIOCDetail(ioc)}
+                          >
                             {truncateMiddle(ioc.value, 60)}
                             {ioc.tags.length > 0 && (
                               <span className="ml-2 font-mono text-[8px] text-[#77847e]">
@@ -1007,7 +1086,10 @@ export function ThreatIntelDashboard() {
                       </p>
                       <div className="flex items-center gap-2 font-mono text-[8px] text-[#77847e]">
                         {item.tags.slice(0, 3).map((tag) => (
-                          <span key={tag} className="border border-white/[0.07] px-1.5 py-0 rounded text-[#58d7f7]">
+                          <span
+                            key={tag}
+                            className="border border-white/[0.07] px-1.5 py-0 rounded text-[#58d7f7]"
+                          >
                             {tag}
                           </span>
                         ))}
@@ -1059,7 +1141,9 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e] mb-1">
                     Indicator Type
                   </p>
-                  <p className={`font-mono text-xs text-${getIOCTypeColor(selectedIOC.type)}`}>
+                  <p
+                    className={`font-mono text-xs text-${getIOCTypeColor(selectedIOC.type)}`}
+                  >
                     {IOC_TYPE_LABELS[selectedIOC.type]}
                   </p>
                 </div>
@@ -1067,7 +1151,9 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e] mb-1">
                     Classification
                   </p>
-                  <p className={`font-mono text-xs text-${getClassificationColor(selectedIOC.classification)}`}>
+                  <p
+                    className={`font-mono text-xs text-${getClassificationColor(selectedIOC.classification)}`}
+                  >
                     {getClassificationLabel(selectedIOC.classification)}
                   </p>
                 </div>
@@ -1091,8 +1177,10 @@ export function ThreatIntelDashboard() {
                   <p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#77847e] mb-1">
                     Malware Family
                   </p>
-                  <p className="font-mono text-xs text-[#9ba8a1]">
-                    {selectedIOC.malwareFamily || selectedIOC.malwareAlias || "Not available"}
+                  <p className="font-mono text-xs text-[#9ba8a]">
+                    {selectedIOC.malwareFamily ||
+                      selectedIOC.malwareAlias ||
+                      "Not available"}
                   </p>
                 </div>
                 <div className="md:col-span-2 lg:col-span-2 p-4 border border-white/[0.06] bg-black/10 rounded-md">
@@ -1117,12 +1205,17 @@ export function ThreatIntelDashboard() {
                   </p>
                   <div className="flex flex-wrap gap-1">
                     {selectedIOC.tags.map((tag) => (
-                      <span key={tag} className="border border-white/[0.07] px-1.5 py-0 rounded text-xs text-[#58d7f7]">
+                      <span
+                        key={tag}
+                        className="border border-white/[0.07] px-1.5 py-0 rounded text-xs text-[#58d7f7]"
+                      >
                         {tag}
                       </span>
                     ))}
                     {selectedIOC.tags.length === 0 && (
-                      <span className="font-mono text-[9px] text-[#77847e]">None</span>
+                      <span className="font-mono text-[9px] text-[#77847e]">
+                        None
+                      </span>
                     )}
                   </div>
                 </div>
@@ -1140,7 +1233,9 @@ export function ThreatIntelDashboard() {
                       Open source reference <ExternalLink size={13} />
                     </Link>
                   ) : (
-                    <p className="font-mono text-xs text-[#77847e]">No reference URL available.</p>
+                    <p className="font-mono text-xs text-[#77847e]">
+                      No reference URL available.
+                    </p>
                   )}
                 </div>
               </div>
@@ -1155,6 +1250,27 @@ export function ThreatIntelDashboard() {
                 <span className="font-mono text-[8px] text-[#77847e]">
                   IOC ID: {selectedIOC.id}
                 </span>
+              </div>
+
+              {/* Recommended next steps */}
+              <div className="mt-6 border border-[#58d7f7]/20 bg-[#58d7f7]/[0.035] p-4">
+                <p className="font-mono text-[9px] uppercase text-[#58d7f7]">
+                  Recommended investigation steps
+                </p>
+                <ul className="mt-2 space-y-1 text-xs leading-5 text-[#bdc8c2]">
+                  <li>
+                    Correlate this indicator with endpoint and network
+                    telemetry.
+                  </li>
+                  <li>
+                    Confirm sightings from additional sources before assigning
+                    impact.
+                  </li>
+                  <li>
+                    Escalate only when asset exposure and user or system
+                    activity support it.
+                  </li>
+                </ul>
               </div>
             </div>
           </div>

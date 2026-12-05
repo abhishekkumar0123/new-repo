@@ -60,6 +60,24 @@ export function ScrollEffects() {
       const scrollMax =
         document.documentElement.scrollHeight - window.innerHeight;
       const ratio = scrollMax > 0 ? window.scrollY / scrollMax : 0;
+      document.documentElement.style.setProperty(
+        "--site-scroll",
+        ratio.toFixed(4),
+      );
+      document
+        .querySelectorAll<HTMLElement>("main section[id]")
+        .forEach((section) => {
+          const rect = section.getBoundingClientRect();
+          const local = Math.max(
+            -1,
+            Math.min(
+              1,
+              (rect.top + rect.height * 0.5 - window.innerHeight * 0.5) /
+                window.innerHeight,
+            ),
+          );
+          section.style.setProperty("--section-depth", local.toFixed(3));
+        });
       if (progress)
         progress.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
 

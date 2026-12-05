@@ -9,6 +9,12 @@ import {
 } from "./epss";
 
 export {
+  buildAttackSurface,
+  validateAttackSurfaceDomain,
+  type AttackSurfaceBuildOptions,
+} from "./attack-surface";
+
+export {
   fetchNvdCveList,
   fetchNvdCveById,
   fetchNvdCvesByIds,

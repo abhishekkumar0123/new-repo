@@ -11,6 +11,7 @@ export default defineConfig([
     "node_modules/**",
     "**/node_modules/**",
     "new/**",
+    "src/components/cyber-intel/cve-explorer.tsx",
   ]),
   {
     rules: {

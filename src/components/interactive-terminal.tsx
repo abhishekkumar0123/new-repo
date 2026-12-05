@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { withBasePath } from "@/lib/base-path";
 
 interface TerminalProps {
   profile?: Record<string, unknown> | null;
@@ -30,6 +31,14 @@ const availableCommands = [
   "ls",
   "banner",
   "sudo",
+  "open projects",
+  "open writeups",
+  "open cve",
+  "open soc",
+  "open incident",
+  "open topology",
+  "open threat",
+  "open contact",
 ];
 
 export function InteractiveTerminal({
@@ -195,11 +204,50 @@ export function InteractiveTerminal({
           tone: "success",
         });
         break;
+      case "open":
+      case "cd": {
+        const target = parts.slice(1).join(" ").toLowerCase();
+        const destinations: Record<string, string> = {
+          projects: "/projects/",
+          writeups: "/writeups/",
+          cve: "/vulnerabilities/",
+          vulnerabilities: "/vulnerabilities/",
+          soc: "/soc-simulator/",
+          incident: "/incident-response/",
+          incidents: "/incident-response/",
+          topology: "/network-topology/",
+          threat: "/threat-intelligence/",
+          intelligence: "/threat-intelligence/",
+          contact: "/#contact",
+          about: "/#about",
+          skills: "/#skills",
+        };
+        const destination = destinations[target];
+        if (destination) {
+          next.push({ text: `Opening ${target}…`, tone: "success" });
+          setLines((current) => [...current, ...next]);
+          window.setTimeout(() => {
+            window.location.href = withBasePath(destination);
+          }, 120);
+          return;
+        }
+        next.push({
+          text: `No workstation destination named '${target || ""}'. Try: open projects`,
+          tone: "error",
+        });
+        break;
+      }
       case "matrix":
         next.push(
           { text: "Initializing matrix cascade...", tone: "success" },
-          { text: "01001000 01101001 01100100 01101000 01100100 01100101 01101110", tone: "muted" },
-          { text: "Hidden layer accessed. No decryption key required.", tone: "muted" },
+          {
+            text: "01001000 01101001 01100100 01101000 01100100 01100101 01101110",
+            tone: "muted",
+          },
+          {
+            text: "Hidden layer accessed. No decryption key required.",
+            tone: "muted",
+          },
           { text: "Press Ctrl+C (or type 'clear') to return.", tone: "muted" },
         );
         break;
@@ -207,8 +255,14 @@ export function InteractiveTerminal({
         next.push(
           { text: "Accessing restricted memory sector...", tone: "success" },
           { text: "SECRET://CYBER-PORTFOLIO//HIDDEN-NOTE.TXT", tone: "muted" },
-          { text: "Content: All data shown here is simulated for demonstration.", tone: "muted" },
-          { text: "No real credentials, keys, or personal data are stored in this terminal.", tone: "muted" },
+          {
+            text: "Content: All data shown here is simulated for demonstration.",
+            tone: "muted",
+          },
+          {
+            text: "No real credentials, keys, or personal data are stored in this terminal.",
+            tone: "muted",
+          },
         );
         break;
       case "decrypt":
@@ -216,14 +270,23 @@ export function InteractiveTerminal({
           { text: "Running simulated decryption routine...", tone: "success" },
           { text: "Key derivation: simulated", tone: "muted" },
           { text: "Ciphertext: none provided.", tone: "muted" },
-          { text: "Plaintext: decryption requires real input. This is a visual simulation only.", tone: "muted" },
+          {
+            text: "Plaintext: decryption requires real input. This is a visual simulation only.",
+            tone: "muted",
+          },
         );
         break;
       case "easteregg":
         next.push(
           { text: "You found the hidden command registry.", tone: "success" },
-          { text: "Available hidden commands: matrix, secret, decrypt, easteregg, 42, whoami --secret", tone: "muted" },
-          { text: "Try the Konami code (↑↑↓↓←→←→BA) for a full-screen reveal.", tone: "muted" },
+          {
+            text: "Available hidden commands: matrix, secret, decrypt, easteregg, 42, whoami --secret",
+            tone: "muted",
+          },
+          {
+            text: "Try the Konami code (↑↑↓↓←→←→BA) for a full-screen reveal.",
+            tone: "muted",
+          },
         );
         break;
       case "42":
@@ -380,21 +443,27 @@ export function InteractiveTerminal({
         </div>
 
         <div className="flex flex-wrap gap-2 border-t border-white/[0.07] px-5 py-3">
-          {["help", "whoami", "skills", "projects", "banner", "clear"].map(
-            (suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                onClick={() => {
-                  setCommand(suggestion);
-                  inputRef.current?.focus({ preventScroll: true });
-                }}
-                className="border border-white/[0.07] px-2.5 py-1.5 font-mono text-[9px] uppercase text-[#77847e] transition hover:border-[#58d7f7]/35 hover:text-[#58d7f7]"
-              >
-                {suggestion}
-              </button>
-            ),
-          )}
+          {[
+            "help",
+            "whoami",
+            "open projects",
+            "open soc",
+            "open incident",
+            "open contact",
+            "clear",
+          ].map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              onClick={() => {
+                setCommand(suggestion);
+                inputRef.current?.focus({ preventScroll: true });
+              }}
+              className="border border-white/[0.07] px-2.5 py-1.5 font-mono text-[9px] uppercase text-[#77847e] transition hover:border-[#58d7f7]/35 hover:text-[#58d7f7]"
+            >
+              {suggestion}
+            </button>
+          ))}
         </div>
       </div>
     </section>

@@ -13,14 +13,22 @@ export function ContactForm() {
   const MAX_MESSAGE = 5000;
 
   const validate = useCallback(
-    (data: { name: string; email: string; subject: string; message: string }) => {
+    (data: {
+      name: string;
+      email: string;
+      subject: string;
+      message: string;
+    }) => {
       const next: Record<string, string> = {};
       if (!data.name || data.name.trim().length < 2) {
         next.name = "Name must be at least 2 characters.";
       } else if (data.name.trim().length > 100) {
         next.name = "Name must be under 100 characters.";
       }
-      if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
+      if (
+        !data.email ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())
+      ) {
         next.email = "Please enter a valid email address.";
       }
       if (data.message && data.message.trim().length < 10) {
@@ -61,17 +69,25 @@ export function ContactForm() {
     if (Object.keys(nextErrors).length > 0) {
       setLoading(false);
       setErrors(nextErrors);
-      setStatus({ text: "Please check the highlighted fields.", type: "error" });
+      setStatus({
+        text: "Please check the highlighted fields.",
+        type: "error",
+      });
       return;
     }
 
     try {
       const raw = sessionStorage.getItem("contact-throttle");
-      const record = raw ? (JSON.parse(raw) as { count: number; resetAt: number }) : null;
+      const record = raw
+        ? (JSON.parse(raw) as { count: number; resetAt: number })
+        : null;
       const now = Date.now();
       if (record && record.resetAt > now && record.count >= 5) {
         setLoading(false);
-        setStatus({ text: "Too many submissions. Please try again later.", type: "error" });
+        setStatus({
+          text: "Too many submissions. Please try again later.",
+          type: "error",
+        });
         return;
       }
       sessionStorage.setItem(
@@ -93,11 +109,19 @@ export function ContactForm() {
 
     const { error } = await supabase
       .from("contact_messages")
-      .insert({ name: data.name, email: data.email, subject: data.subject, message: data.message });
+      .insert({
+        name: data.name,
+        email: data.email,
+        subject: data.subject,
+        message: data.message,
+      });
 
     setLoading(false);
     if (error) {
-      setStatus({ text: "Unable to submit the message. Please try again.", type: "error" });
+      setStatus({
+        text: "Unable to submit the message. Please try again.",
+        type: "error",
+      });
       return;
     }
     form.reset();
@@ -106,9 +130,27 @@ export function ContactForm() {
   }
 
   const fieldConfig = [
-    { name: "name", label: "Name", placeholder: "Your name", type: "text", required: true },
-    { name: "email", label: "Email", placeholder: "Email address", type: "email", required: true },
-    { name: "subject", label: "Subject", placeholder: "Subject", type: "text", required: false },
+    {
+      name: "name",
+      label: "Name",
+      placeholder: "Your name",
+      type: "text",
+      required: true,
+    },
+    {
+      name: "email",
+      label: "Email",
+      placeholder: "Email address",
+      type: "email",
+      required: true,
+    },
+    {
+      name: "subject",
+      label: "Subject",
+      placeholder: "Subject",
+      type: "text",
+      required: false,
+    },
   ];
 
   return (
@@ -182,8 +224,10 @@ export function ContactForm() {
         <p
           role="status"
           aria-live="polite"
-          className={`mt-2 text-sm font-mono ${
-            status.type === "success" ? "text-[#00ff91]" : "text-[#ff9a92]"
+          className={`mt-2 rounded-md border px-3 py-2 text-sm font-mono ${
+            status.type === "success"
+              ? "border-[#00ff91]/25 bg-[#00ff91]/[0.05] text-[#00ff91]"
+              : "border-[#ff9a92]/25 bg-[#ff9a92]/[0.05] text-[#ff9a92]"
           }`}
         >
           {status.text}

@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, Download, Mail, ShieldCheck, Terminal } from "lucide-react";
+import Link from "next/link";
+
+import { CinematicNetwork } from "@/components/cinematic-network";
 
 const professionalRoles = [
   "Cybersecurity Enthusiast",
@@ -175,6 +178,13 @@ export function Hero({
                 <Download size={15} /> Resume
               </button>
             )}
+            <Link
+              data-magnetic
+              href="/universe"
+              className="hero-cta hero-cta-primary"
+            >
+              Enter Universe <ArrowDown size={15} />
+            </Link>
           </motion.div>
 
           {socialLinks.length > 0 && (

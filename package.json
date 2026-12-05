@@ -6,16 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:modules": "node scripts/verify-modules.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
     "framer-motion": "latest",
+    "js-yaml": "4.3.2",
     "lucide-react": "latest",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "three": "^0.187.0",
     "zod": "latest"
   },
   "devDependencies": {
@@ -23,6 +27,7 @@
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/three": "^0.187.0",
     "eslint": "latest",
     "eslint-config-next": "latest",
     "tailwindcss": "latest",

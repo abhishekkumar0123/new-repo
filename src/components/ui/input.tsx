@@ -7,6 +7,7 @@ export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  testId?: string;
 }
 
 export function Input({
@@ -14,6 +15,7 @@ export function Input({
   label,
   error,
   id,
+  testId,
   ...props
 }: InputProps) {
   return (
@@ -28,6 +30,7 @@ export function Input({
       )}
       <input
         id={id}
+        data-testid={testId}
         className={cn(
           "h-11 w-full rounded-md border border-white/[0.08] bg-[#070b10]/80 px-4 font-mono text-sm text-[#dfe7e3] outline-none transition-all placeholder:text-[#77847e] focus:border-[#58d7f7]/40 focus:ring-0",
           error ? "border-[#ff7b72]/40" : "",
@@ -46,6 +49,7 @@ export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
+  testId?: string;
 }
 
 export function Textarea({
@@ -53,6 +57,7 @@ export function Textarea({
   label,
   error,
   id,
+  testId,
   ...props
 }: TextareaProps) {
   return (
@@ -67,6 +72,7 @@ export function Textarea({
       )}
       <textarea
         id={id}
+        data-testid={testId}
         className={cn(
           "min-h-[120px] rounded-md border border-white/[0.08] bg-[#070b10]/80 px-4 py-3 font-mono text-sm text-[#dfe7e3] outline-none transition-all placeholder:text-[#77847e] focus:border-[#58d7f7]/40 focus:ring-0 resize-none",
           error ? "border-[#ff7b72]/40" : "",

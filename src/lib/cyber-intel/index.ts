@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./types/zero-day";
+export * from "./types/attack-surface";
 export * from "./types/ip-reputation";
 export * from "./types/domain-intelligence";
 export * from "./types/url-analyzer";
@@ -29,6 +30,12 @@ export {
   getCertificateStatusLabel,
   calculateCertificateStatus,
 } from "./types/ioc-investigator";
+
+export {
+  buildAttackSurface,
+  validateAttackSurfaceDomain,
+  type AttackSurfaceBuildOptions,
+} from "./api";
 
 export {
   fetchNvdCveList,

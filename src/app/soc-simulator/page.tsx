@@ -602,6 +602,9 @@ export default function SocSimulatorPage() {
                 <button
                   key={item.id}
                   type="button"
+                  data-command-row
+                  data-severity={item.severity.toLowerCase()}
+                  data-selected={activeIndex === index}
                   onClick={() => selectScenario(index)}
                   className={`w-full border p-4 text-left transition ${activeIndex === index ? "border-[#58d7f7]/40 bg-[#58d7f7]/[0.06]" : "border-white/[0.07] bg-black/10 hover:border-[#58d7f7]/20"}`}
                 >
@@ -635,7 +638,10 @@ export default function SocSimulatorPage() {
             })}
           </aside>
 
-          <article className="premium-card glass-panel p-5 sm:p-7">
+          <article
+            className="premium-card glass-panel p-5 sm:p-7"
+            data-severity={scenario.severity.toLowerCase()}
+          >
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.07] pb-5">
               <div>
                 <p className="font-mono text-[10px] text-[#77847e]">
@@ -673,6 +679,52 @@ export default function SocSimulatorPage() {
             <p className="text-sm leading-7 text-[#bdc8c2]">
               {scenario.details}
             </p>
+
+            <div
+              className="mt-5 grid gap-2 sm:grid-cols-4"
+              aria-label="Investigation stages"
+            >
+              {[
+                ["01", "Detect", status === "New" ? "Current" : "Complete"],
+                [
+                  "02",
+                  "Investigate",
+                  status === "Investigating"
+                    ? "Current"
+                    : status === "Resolved"
+                      ? "Complete"
+                      : "Pending",
+                ],
+                [
+                  "03",
+                  "Classify",
+                  classification
+                    ? "Complete"
+                    : status === "Investigating"
+                      ? "Current"
+                      : "Pending",
+                ],
+                [
+                  "04",
+                  "Resolve",
+                  answered
+                    ? "Complete"
+                    : classification
+                      ? "Current"
+                      : "Pending",
+                ],
+              ].map(([number, label, stageStatus]) => (
+                <div
+                  key={label}
+                  className={`border px-3 py-3 ${stageStatus === "Current" ? "border-[#58d7f7]/40 bg-[#58d7f7]/[0.05]" : stageStatus === "Complete" ? "border-[#00ff91]/25" : "border-white/[0.07]"}`}
+                >
+                  <p className="font-mono text-[9px] text-[#77847e]">
+                    {number} / {stageStatus}
+                  </p>
+                  <p className="mt-1 text-xs font-medium">{label}</p>
+                </div>
+              ))}
+            </div>
 
             {status === "New" ? (
               <button

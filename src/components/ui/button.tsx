@@ -3,8 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "outline" | "ghost" | "destructive";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
@@ -19,13 +18,18 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const base = "font-mono inline-flex items-center justify-center gap-2 rounded-md border uppercase tracking-tighter transition-all disabled:pointer-events-none disabled:opacity-50";
+  const base =
+    "font-mono inline-flex items-center justify-center gap-2 rounded-md border uppercase tracking-tighter transition-all disabled:pointer-events-none disabled:opacity-50";
 
   const variants = {
-    primary: "bg-[#58d7f7] border-[#58d7f7]/40 text-[#061016] font-bold hover:bg-[#91e8fb] hover:border-[#58d7f7] active:scale-[0.97]",
-    secondary: "bg-[#0d1218] border-white/[0.10] text-[#dfe7e3] hover:border-[#58d7f7]/30 hover:text-[#58d7f7] active:scale-[0.97]",
-    outline: "border-[#58d7f7]/30 text-[#58d7f7] hover:border-[#58d7f7] hover:bg-[#58d7f7]/0.06 active:scale-[0.97]",
-    ghost: "text-[#77847e] hover:text-[#58d7f7] hover:bg-white/[0.03] active:scale-[0.97]",
+    primary:
+      "bg-[#58d7f7] border-[#58d7f7]/40 text-[#061016] font-bold hover:bg-[#91e8fb] hover:border-[#58d7f7] active:scale-[0.97]",
+    secondary:
+      "bg-[#0d1218] border-white/[0.10] text-[#dfe7e3] hover:border-[#58d7f7]/30 hover:text-[#58d7f7] active:scale-[0.97]",
+    outline:
+      "border-[#58d7f7]/30 text-[#58d7f7] hover:border-[#58d7f7] hover:bg-[#58d7f7]/0.06 active:scale-[0.97]",
+    ghost:
+      "text-[#77847e] hover:text-[#58d7f7] hover:bg-white/[0.03] active:scale-[0.97]",
     destructive:
       "border-[#ff7b72]/30 text-[#ff7b72] hover:border-[#ff7b72] hover:bg-[#ff7b72]/0.06 active:scale-[0.97]",
   };
@@ -38,6 +42,8 @@ export function Button({
 
   return (
     <button
+      data-magnetic
+      data-liquid
       className={cn(base, variants[variant], sizes[size], className)}
       disabled={disabled || isLoading}
       {...props}

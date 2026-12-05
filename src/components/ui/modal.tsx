@@ -33,7 +33,7 @@ export function Modal({
         onClick={closeOnOverlayClick ? onClose : undefined}
       />
       <div
-        className="relative w-full max-w-2xl mx-auto p-5 lg:p-8"
+        className="relative z-[60] w-full max-w-2xl mx-auto p-5 lg:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="glass-panel rounded-xl border border-white/[0.08] p-6 lg:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.40)]">

@@ -316,6 +316,7 @@ export default function NetworkTopologyPage() {
     "All" | NetworkEdge["traffic"]
   >("All");
   const [phase, setPhase] = useState(0);
+  const [selectedEvent, setSelectedEvent] = useState(0);
 
   const reducedMotion =
     typeof window !== "undefined" &&
@@ -400,7 +401,7 @@ export default function NetworkTopologyPage() {
 
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_310px]">
           <section
-            className="premium-card glass-panel overflow-hidden"
+            className="premium-card glass-panel command-surface overflow-hidden"
             aria-label="Simulated network topology"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
@@ -854,12 +855,24 @@ export default function NetworkTopologyPage() {
             {eventMode && (
               <div className="mt-4 border border-[#ff7b72]/20 bg-[#ff7b72]/[0.035] p-3">
                 <p className="flex items-center gap-2 font-mono text-[9px] text-[#ff7b72]">
-                  <AlertTriangle size={12} /> SIMULATED EVENT
+                  <AlertTriangle size={12} /> EDUCATIONAL ATTACK → DEFENSE
+                  SEQUENCE
                 </p>
-                <p className="mt-2 text-xs leading-5 text-[#bdc8c2]">
-                  A fictional workstation callback is being correlated across
-                  the firewall and SIEM.
-                </p>
+                <ol className="mt-3 space-y-2 text-xs leading-5 text-[#bdc8c2]">
+                  <li>
+                    <span className="font-mono text-[#ffca8a]">01 Access:</span>{" "}
+                    suspicious external source reaches the boundary.
+                  </li>
+                  <li>
+                    <span className="font-mono text-[#58d7f7]">02 Detect:</span>{" "}
+                    firewall, DNS, and endpoint telemetry correlate.
+                  </li>
+                  <li>
+                    <span className="font-mono text-[#00ff91]">03 Defend:</span>{" "}
+                    block the flow, preserve evidence, and isolate only after
+                    confirmation.
+                  </li>
+                </ol>
               </div>
             )}
           </aside>

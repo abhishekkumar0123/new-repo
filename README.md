@@ -11,9 +11,18 @@ npm run dev
 
 The local environment is configured in `.env.local`, which is ignored by Git. It contains only the Supabase project URL and publishable key.
 
+Validate the module logic without a browser or network access:
+
+```bash
+npm run lint
+npm run typecheck
+npm run test:modules
+npm run build
+```
+
 ## Supabase authentication setup
 
-1. Run both SQL migrations from `supabase/migrations/` in Supabase SQL Editor.
+1. Run all SQL migrations from `supabase/migrations/` in Supabase SQL Editor, in filename order.
 2. In Supabase Authentication, create the account for `abhishekkumar.ak0123@gmail.com`.
 3. Copy the created auth user UUID.
 4. Run:
@@ -74,6 +83,27 @@ In Supabase Auth URL Configuration, add the GitHub Pages callback:
 
 `/zero-day-tracker` correlates CISA KEV, NVD, FIRST EPSS, GitHub advisories, Exploit-DB RSS, CISA advisories, and the existing security-news feeds in a defensive intelligence workspace. See [ZERO_DAY_TRACKER.md](./ZERO_DAY_TRACKER.md) for source evidence rules, proxy deployment, rate-limit handling, and limitations.
 
+## Cloud Security Posture Analyzer
+
+`/cloud-security` is an offline cloud configuration review workspace. It parses visitor-supplied JSON, applies deterministic heuristic rules, and tracks structured findings locally or in Supabase. It never authenticates to a cloud provider, performs a live scan, or changes a resource. See [CLOUD_SECURITY.md](./CLOUD_SECURITY.md) for detection coverage, safety limits, indicative framework caveats, and persistence details.
+
+Apply `supabase/migrations/202612010001_cloud_security_posture.sql` to enable signed-in sync of structured findings and run summaries.
+
+## Security Learning Hub
+
+`/security-learning` is a self-directed study workspace with 11 paths, 44 lessons, 12 certification references, 43 original quiz questions, 8 simulated labs, and a study planner. It tracks self-reported progress locally or in Supabase; it does not award or verify certifications. See [SECURITY_LEARNING.md](./SECURITY_LEARNING.md) for catalog facts, free-versus-paid boundaries, lab safety, and sync limitations.
+
+Apply `supabase/migrations/202612010002_security_learning_hub.sql` to enable signed-in progress sync.
+
+## Experimental 3D Laboratories
+
+- `/physics-lab` provides a Three.js real-time custom physics playground with gravity, magnetic sources, particle instancing, spring-like soft bodies, destruction/reassembly, force fields, drag manipulation, collision response, presets, and live controls.
+- `/shader-studio` provides eight procedural WebGL shader experiments, live parameter controls, presets, mouse/touch interaction, quality modes, reduced-motion handling, fullscreen, randomization, and exportable JSON configuration.
+
+These routes use browser GPU resources only while mounted and dispose Three.js renderers and materials during unmount. Physics uses a maintainable custom real-time engine in the project rather than introducing an additional physics package. Shader JSON export is configuration-only; editable GLSL source is not claimed by the interface.
+
+Validation performed: `npm run typecheck`, `npm run lint`, `npm run build`, static route response checks, and static export generation for `/physics-lab/` and `/shader-studio/`.
+
 ## Static hosting limitations
 
 - Contact submissions run directly through Supabase RLS. Server-side IP rate limiting is unavailable; the form uses honeypot protection and a browser session throttle. For stronger abuse protection, configure Supabase CAPTCHA, database quotas, or a third-party form protection service.
@@ -82,3 +112,30 @@ In Supabase Auth URL Configuration, add the GitHub Pages callback:
 - Configure the public URL allowlists in Supabase Auth for local and production callback URLs.
 - The media bucket must allow public reads and restrict authenticated writes to the `is_admin()` RLS policy. Migration `005` configures bucket MIME and size limits.
 - Apply `202611200007_admin_email_authorization.sql` to reconcile permanent administrator email authorization in Supabase.
+
+## Website-wide Liquid & Particle Engine
+
+The shared interaction system is mounted in the root layout and applies to existing pages without creating standalone demos:
+
+- Reusable liquid/magnetic behavior for navigation, buttons, cards, and cursor-reactive surfaces.
+- Live motion controls for deformation, elasticity, animation speed, distortion, sensitivity, and particle repulsion.
+- Global canvas particle network with attraction, repulsion, connections, trails, procedural wave motion, scroll reactions, adaptive density, and reduced-motion fallback.
+- Existing scroll reveals, premium card tilt, active navigation, and cursor effects remain connected to the shared visual system.
+
+### Completed
+
+- Global particle and liquid engines mounted across the static website.
+- Magnetic buttons/navigation and morphing premium cards.
+- Scroll depth variables, reveal transitions, and cursor-reactive ambient geometry.
+- Live interaction configuration panel.
+- Particle repulsion, wave propagation, trails, and scroll movement.
+- Mobile/reduced-motion fallbacks and renderer cleanup.
+
+### Partially completed
+
+- Page-specific particle formations remain mostly supplied by the existing global canvas; dedicated CVE, SOC, threat, and writeup relationship layouts can receive targeted formations in future refinements.
+- Liquid behavior is automatic for existing `[data-magnetic]`, `[data-liquid]`, and `[data-premium-card]` elements, but highly custom components may require explicit attributes for complete coverage.
+
+### Validation scope
+
+Run `npm run typecheck`, `npm run lint`, and `npm run build`. Browser interaction testing should verify pointer movement, slider values, navigation, card hover/press states, mobile coarse-pointer behavior, and WebGL routes separately.

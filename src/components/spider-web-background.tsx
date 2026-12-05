@@ -13,6 +13,8 @@ interface Particle {
   phase: number;
   drift: number;
   seed: number;
+  prevX: number;
+  prevY: number;
 }
 
 export function SpiderWebBackground() {
@@ -32,6 +34,13 @@ export function SpiderWebBackground() {
     let particles: Particle[] = [];
     let initialized = false;
     let activePointer = false;
+    let liquidConfig = {
+      repulsion: 0.55,
+      distortion: 0.38,
+      sensitivity: 0.72,
+      speed: 0.75,
+    };
+    let scrollRatio = 0;
 
     const pointer = { x: width * 0.5, y: height * 0.5 };
     const focal = { x: width * 0.5, y: height * 0.5 };
@@ -53,6 +62,8 @@ export function SpiderWebBackground() {
         return {
           x: baseX,
           y: baseY,
+          prevX: baseX,
+          prevY: baseY,
           baseX,
           baseY,
           vx: 0,
@@ -157,6 +168,28 @@ export function SpiderWebBackground() {
         particle.vy *= 0.84;
         particle.x += particle.vx;
         particle.y += particle.vy;
+
+        particle.prevX += (particle.x - particle.prevX) * 0.32;
+        particle.prevY += (particle.y - particle.prevY) * 0.32;
+
+        const cursorDx = particle.x - focal.x;
+        const cursorDy = particle.y - focal.y;
+        const cursorDistance =
+          Math.sqrt(cursorDx * cursorDx + cursorDy * cursorDy) || 1;
+        const repulsionRadius = 92 * liquidConfig.sensitivity;
+        if (activePointer && cursorDistance < repulsionRadius) {
+          const force =
+            (1 - cursorDistance / repulsionRadius) * liquidConfig.repulsion;
+          particle.vx += (cursorDx / cursorDistance) * force * 1.8;
+          particle.vy += (cursorDy / cursorDistance) * force * 1.8;
+        }
+
+        const wave = Math.sin(
+          particle.phase + time * 0.0012 * liquidConfig.speed + scrollRatio * 6,
+        );
+        const scrollDrift = scrollRatio * (particle.seed % 2 ? 18 : -18);
+        particle.x += Math.cos(wave) * scrollDrift;
+        particle.y += Math.sin(wave) * scrollDrift;
       }
 
       context.lineWidth = 0.72;
@@ -289,6 +322,15 @@ export function SpiderWebBackground() {
         context.fill();
       }
 
+      context.beginPath();
+      for (const particle of particles) {
+        context.moveTo(particle.prevX, particle.prevY);
+        context.lineTo(particle.x, particle.y);
+      }
+      context.strokeStyle = "rgba(88, 215, 247, 0.08)";
+      context.lineWidth = 0.55;
+      context.stroke();
+
       if (!reducedMotion.matches) {
         animationFrame = window.requestAnimationFrame(draw);
       }
@@ -299,11 +341,22 @@ export function SpiderWebBackground() {
       animationFrame = window.requestAnimationFrame(draw);
     };
 
+    const onLiquidConfig = (event: Event) => {
+      liquidConfig = (event as CustomEvent<typeof liquidConfig>).detail;
+    };
+
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      scrollRatio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    };
+
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("mouseleave", onPointerLeave);
     reducedMotion.addEventListener("change", restart);
+    window.addEventListener("liquid-config", onLiquidConfig);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     restart();
 
@@ -316,6 +369,8 @@ export function SpiderWebBackground() {
         onPointerLeave,
       );
       reducedMotion.removeEventListener("change", restart);
+      window.removeEventListener("liquid-config", onLiquidConfig);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 

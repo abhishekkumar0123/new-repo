@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["dom", "esnext"],
+    "module": "node16",
+    "moduleResolution": "node16",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "rootDir": "src/lib",
+    "outDir": ".module-tests",
+    "sourceMap": false,
+    "declaration": false,
+    "noEmit": false,
+    "incremental": false,
+    "types": ["node"]
+  },
+  "include": ["src/lib/cloud/**/*.ts", "src/lib/learning/**/*.ts"],
+  "exclude": ["node_modules", ".module-tests"]
+}

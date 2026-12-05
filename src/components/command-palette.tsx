@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Search, X, ArrowUp, ArrowDown, ChevronRight } from "lucide-react";
+import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/utils";
 
 interface CommandItem {
@@ -87,6 +88,57 @@ const COMMANDS: CommandItem[] = [
     href: "/threat-intelligence",
   },
   {
+    id: "attack-surface",
+    title: "Attack Surface Management",
+    subtitle: "Passive external asset discovery and exposure correlation",
+    href: "/attack-surface",
+  },
+  {
+    id: "compliance-center",
+    title: "Security Compliance Center",
+    subtitle: "Framework assessments, gap analysis, and remediation tracking",
+    href: "/compliance-center",
+  },
+  {
+    id: "cloud-security",
+    title: "Cloud Security Posture Analyzer",
+    subtitle: "Offline cloud configuration review and remediation tracking",
+    href: "/cloud-security",
+  },
+  {
+    id: "security-learning",
+    title: "Security Learning Hub",
+    subtitle: "Study paths, quizzes, labs, certifications, and planner",
+    href: "/security-learning",
+  },
+  {
+    id: "incident-response",
+    title: "Incident Response Center",
+    subtitle: "SOC incident tracking, playbooks, timeline, and IOC handoff",
+    href: "/incident-response",
+  },
+  {
+    id: "siem-analyzer",
+    title: "SIEM Log Analyzer",
+    subtitle:
+      "Local log parsing, detection rules, Sigma testing, and alert triage",
+    href: "/siem-analyzer",
+  },
+  {
+    id: "pcap-analyzer",
+    title: "Network Traffic & PCAP Analyzer",
+    subtitle:
+      "Local packet decoding, flow analytics, DNS investigation, and traffic heuristics",
+    href: "/pcap-analyzer",
+  },
+  {
+    id: "digital-forensics",
+    title: "Digital Forensics Investigation Lab",
+    subtitle:
+      "Local cases, evidence metadata, artifact parsing, timeline, custody, and reports",
+    href: "/digital-forensics",
+  },
+  {
     id: "network-topology",
     title: "Network Topology Explorer",
     subtitle: "Simulated network environment and topology",
@@ -154,10 +206,22 @@ export function CommandPalette() {
     setSelectedIndex(0);
   }, [query]);
 
+  React.useEffect(() => {
+    const openPalette = () => {
+      setIsOpen(true);
+      setQuery("");
+      setSelectedIndex(0);
+      window.requestAnimationFrame(() => inputRef.current?.focus());
+    };
+    window.addEventListener("portfolio-open-command", openPalette);
+    return () =>
+      window.removeEventListener("portfolio-open-command", openPalette);
+  }, []);
+
   const handleSelect = (href: string) => {
     setIsOpen(false);
     setQuery("");
-    window.location.href = href;
+    window.location.href = withBasePath(href);
   };
 
   const handleKeyDown = React.useCallback(
@@ -190,7 +254,9 @@ export function CommandPalette() {
 
       if (event.key === "ArrowUp") {
         event.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+        setSelectedIndex(
+          (prev) => (prev - 1 + filtered.length) % filtered.length,
+        );
         return;
       }
 
@@ -212,7 +278,9 @@ export function CommandPalette() {
       <div
         className={cn(
           "fixed inset-0 bg-black/60 backdrop-blur-sm pointer-events-auto z-[75]",
-          isOpen ? "opacity-100 transition-opacity duration-300" : "opacity-0 pointer-events-none",
+          isOpen
+            ? "opacity-100 transition-opacity duration-300"
+            : "opacity-0 pointer-events-none",
         )}
         onClick={() => {
           setIsOpen(false);
@@ -283,7 +351,9 @@ export function CommandPalette() {
                       )}
                     >
                       <div className="flex items-center gap-3">
-                        {command.icon ?? <span className="text-[#77847e]">›</span>}
+                        {command.icon ?? (
+                          <span className="text-[#77847e]">›</span>
+                        )}
                         <div>
                           <p className="font-mono text-xs font-semibold leading-none">
                             {command.title}
